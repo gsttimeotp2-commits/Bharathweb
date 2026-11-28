@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxury Metallic Gold Scroll Progress Bar</title>
+    <style>
+      :root {
+        --bg-obsidian: #08090d;
+        --bg-elevated: #11131a;
+        --text-primary: #f6f4ef;
+        --text-muted: #9ca3af;
+        --gold-amber: #b8860b;
+        --gold-classic: #d4af37;
+        --gold-champagne: #f9df7b;
+        --gold-bronze: #aa771c;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg-obsidian);
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            circle at 18% 12%,
+            rgba(212, 175, 55, 0.09),
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 82% 65%,
+            rgba(184, 134, 11, 0.08),
+            transparent 42%
+          ),
+          var(--bg-obsidian);
+        overflow-x: hidden;
+      }
+
+      /* ======================================================================
+         LUXURY SCROLL PROGRESS BAR (fixed top-0 left-0 right-0 z-50)
+         ====================================================================== */
+      .scroll-progress-track {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3.5px;
+        z-index: 50;
+        pointer-events: none;
+        background: rgba(255, 255, 255, 0.06);
+        --scroll-progress: 0;
+        --scroll-tip-x: 0px;
+        --scroll-spark-opacity: 0;
+      }
+
+      /* Ambient golden glow scaled on GPU so clip-path never clips the bloom */
+      .scroll-progress-glow {
+        position: absolute;
+        inset: 0;
+        transform-origin: left center;
+        transform: scaleX(var(--scroll-progress, 0)) translateZ(0);
+        background: linear-gradient(
+          90deg,
+          rgba(184, 134, 11, 0.55) 0%,
+          rgba(212, 175, 55, 0.72) 48%,
+          rgba(249, 223, 123, 0.92) 85%,
+          rgba(170, 119, 28, 0.78) 100%
+        );
+        box-shadow:
+          0 1px 10px rgba(212, 175, 55, 0.58),
+          0 2px 22px rgba(249, 223, 123, 0.36);
+        will-change: transform;
+      }
+
+      /* Brushed metallic gold fill clipped smoothly without distorting gradient stops */
+      .scroll-progress-fill {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: linear-gradient(
+          90deg,
+          #9a6b12 0%,
+          var(--gold-amber) 18%,
+          var(--gold-classic) 46%,
+          var(--gold-champagne) 74%,
+          #e5b94c 88%,
+          var(--gold-bronze) 100%
+        );
+        clip-path: inset(0 calc((1 - var(--scroll-progress, 0)) * 100%) 0 0);
+        will-change: clip-path;
+      }
+
+      /* Continuous animated light shimmer sweeping across the metallic bar */
+      @keyframes goldBarShimmer {
+        0% {
+          transform: translate3d(-110%, 0, 0);
+        }
+        100% {
+          transform: translate3d(320%, 0, 0);
+        }
+      }
+
+      .scroll-progress-shimmer {
+        position: absolute;
+        inset: 0;
+        width: 34%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 251, 235, 0.25) 35%,
+          rgba(255, 255, 255, 0.85) 50%,
+          rgba(249, 223, 123, 0.3) 68%,
+          transparent 100%
+        );
+        filter: blur(0.4px);
+        animation: goldBarShimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        will-change: transform;
+      }
+
+      /* Bright glowing leading-edge tip at the exact right stop of the fill */
+      .scroll-progress-spark {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 24px;
+        height: 12px;
+        margin-left: -12px;
+        border-radius: 9999px;
+        opacity: var(--scroll-spark-opacity, 0);
+        transform: translate3d(var(--scroll-tip-x, 0px), -50%, 0);
+        background: radial-gradient(
+          ellipse at center,
+          #ffffff 0%,
+          #fffbeb 24%,
+          rgba(249, 223, 123, 0.92) 52%,
+          rgba(212, 175, 55, 0.35) 78%,
+          transparent 100%
+        );
+        box-shadow:
+          0 0 10px 2px rgba(249, 223, 123, 0.88),
+          0 0 22px 4px rgba(212, 175, 55, 0.55);
+        will-change: transform, opacity;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .scroll-progress-shimmer {
+          animation: none !important;
+          opacity: 0;
+        }
+      }
+
+      /* ======================================================================
+         DEMO STICKY HEADER & DUMMY SCROLLABLE LANDING SECTIONS
+         ====================================================================== */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background: rgba(8, 9, 13, 0.78);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        color: var(--gold-champagne);
+        text-decoration: none;
+      }
+
+      .brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--gold-champagne), var(--gold-amber));
+        box-shadow: 0 0 12px rgba(249, 223, 123, 0.7);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: color 180ms ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--gold-champagne);
+      }
+
+      .progress-readout {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--gold-classic);
+        padding: 4px 10px;
+        border-radius: 9999px;
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        background: rgba(212, 175, 55, 0.08);
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+
+      .hero-section {
+        min-height: 78vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 72px 0 48px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-champagne);
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(2.25rem, 5vw, 4rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        max-width: 18ch;
+        background: linear-gradient(
+          135deg,
+          #ffffff 20%,
+          var(--gold-champagne) 70%,
+          var(--gold-classic) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 60ch;
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: var(--text-muted);
+      }
+
+      .chapter-section {
+        padding: 88px 0;
+        border-bottom: 1px solid var(--border-subtle);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+
+      .chapter-label {
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold-classic);
+        margin-bottom: 10px;
+      }
+
+      .chapter-section h2 {
+        margin: 0 0 14px;
+        font-size: 1.85rem;
+        line-height: 1.2;
+        color: var(--text-primary);
+      }
+
+      .chapter-section p {
+        margin: 0 0 16px;
+        line-height: 1.75;
+        color: var(--text-muted);
+      }
+
+      .luxury-card {
+        padding: 28px;
+        border-radius: 16px;
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.035),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      .luxury-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+        color: var(--gold-champagne);
+      }
+
+      .luxury-card p {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+
+      .palette-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .swatch {
+        padding: 12px 10px;
+        border-radius: 10px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #11131a;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fixed Luxury Metallic Gold Scroll Progress Bar -->
+    <div
+      id="luxuryScrollProgress"
+      class="scroll-progress-track"
+      role="progressbar"
+      aria-label="Page reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="scroll-progress-glow" aria-hidden="true"></div>
+      <div class="scroll-progress-fill" aria-hidden="true">
+        <div class="scroll-progress-shimmer"></div>
+      </div>
+      <div class="scroll-progress-spark" aria-hidden="true"></div>
+    </div>
+
+    <!-- Sticky Glass Header (sits cleanly beneath z-50 progress bar) -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          Atelier Gold UI
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#palette">Palette</a>
+          <a href="#shimmer">Shimmer &amp; Glow</a>
+          <a href="#performance">60fps Engine</a>
+          <a href="#finish">Conclusion</a>
+        </nav>
+        <span class="progress-readout" id="progressReadout">0%</span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero-section">
+        <span class="eyebrow">Luxury Scroll Indicator &bull; Self-Contained Preview</span>
+        <h1>Brushed Metallic Gold Precision on Every Pixel Scrolled.</h1>
+        <p class="lead">
+          Scroll down through these chapters to inspect the 3.5px fixed top
+          progress bar. Notice the subtle translucent rail, multi-stop brushed
+          gold sheen, continuous light shimmer, ambient golden bloom, and bright
+          leading-edge spark gliding smoothly at 60fps.
+        </p>
+      </section>
+
+      <section id="palette" class="chapter-section">
+        <div>
+          <div class="chapter-label">Chapter 01 &bull; Chromatic Depth</div>
+          <h2>Multi-Stop Metallic Gold Stops</h2>
+          <p>
+            Flat yellow strips flatten perceived value. Transitioning smoothly
+            across Deep Amber (#B8860B), Classic Gold (#D4AF37), Bright Champagne
+            (#F9DF7B), and Warm Bronze (#AA771C) gives the indicator natural
+            specular highlight and machined depth.
+          </p>
+          <p>
+            Clipping via GPU <code>clip-path: inset(...)</code> keeps the
+            gradient stops anchored to their intended positions instead of
+            squashing all four colors into a narrow bar near 5% scroll.
+          </p>
+        </div>
+        <div class="luxury-card">
+          <h3>Active Metallic Stops</h3>
+          <p>Four curated stops calibrate light and shadow along the bar.</p>
+          <div class="palette-row">
+            <div class="swatch" style="background: #b8860b">#B8860B</div>
+            <div class="swatch" style="background: #d4af37">#D4AF37</div>
+            <div class="swatch" style="background: #f9df7b">#F9DF7B</div>
+            <div class="swatch" style="background: #aa771c">#AA771C</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="shimmer" class="chapter-section">
+        <div>
+          <div class="chapter-label">Chapter 02 &bull; Illumination</div>
+          <h2>Ambient Under-Glow &amp; Leading Spark Tip</h2>
+          <p>
+            Because <code>clip-path</code> clips an element's own shadow, the
+            ambient golden halo renders on a paired sibling layer scaled via
+            <code>transform: scaleX()</code>, projecting soft light onto dark
+            sticky navigation headers without clipping.
+          </p>
+          <p>
+            At the exact advancing edge, an independent 24px champagne flare
+            translates with sub-pixel precision so the spark stays crisp and
+            circular at every percentage from 1% to 100%.
+          </p>
+        </div>
+        <div class="luxury-card">
+          <h3>Continuous Light Sweep</h3>
+          <p>
+            A subtle translucent highlight translates across the filled metal via
+            <code>translate3d</code> keyframes and pauses automatically whenever
+            <code>prefers-reduced-motion: reduce</code> is active.
+          </p>
+        </div>
+      </section>
+
+      <section id="performance" class="chapter-section">
+        <div>
+          <div class="chapter-label">Chapter 03 &bull; Architecture</div>
+          <h2>Zero Layout Thrashing at 60fps</h2>
+          <p>
+            Passive scroll and resize listeners record the target ratio without
+            touching styles mid-scroll. A dedicated
+            <code>requestAnimationFrame</code> loop interpolates smoothly toward
+            the target and updates CSS custom properties directly on the
+            compositor path, automatically cancelling itself when settled.
+          </p>
+        </div>
+        <div class="luxury-card">
+          <h3>Header Clearance</h3>
+          <p>
+            At <code>3.5px</code> tall and <code>z-index: 50</code> with
+            <code>pointer-events: none</code>, the progress bar crowns sticky
+            headers (<code>z-index: 40</code>) cleanly without blocking links or
+            buttons underneath.
+          </p>
+        </div>
+      </section>
+
+      <section id="finish" class="chapter-section" style="border-bottom: none">
+        <div>
+          <div class="chapter-label">Chapter 04 &bull; End of Page</div>
+          <h2>Full-Width Completion</h2>
+          <p>
+            At 100% scroll depth, the leading spark aligns cleanly at the right
+            viewport edge while the brushed metallic gold span crowns the full
+            browser frame.
+          </p>
+        </div>
+        <div class="luxury-card">
+          <h3>Ready for Production</h3>
+          <p>
+            Zero external dependencies, accessible ARIA progressbar attributes,
+            passive listeners, and reduced-motion support out of the box.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const barEl = document.getElementById('luxuryScrollProgress');
+        const readoutEl = document.getElementById('progressReadout');
+        if (!barEl) return;
+
+        const reducedMotionQuery = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        );
+
+        let rafId = 0;
+        let lastTime = 0;
+        let currentProgress = 0;
+        let targetProgress = 0;
+        let lastPercent = -1;
+
+        function computeTarget() {
+          const doc = document.documentElement;
+          const scrollY = window.scrollY || doc.scrollTop || 0;
+          const scrollHeight = Math.max(
+            doc.scrollHeight,
+            document.body ? document.body.scrollHeight : 0
+          );
+          const clientHeight = window.innerHeight || doc.clientHeight || 0;
+          const maxScroll = scrollHeight - clientHeight;
+          if (maxScroll <= 0) return 0;
+          return Math.max(0, Math.min(1, scrollY / maxScroll));
+        }
+
+        function computeSparkOpacity(progress) {
+          if (progress <= 0.002) return 0;
+          if (progress < 0.02) {
+            return Number(((progress - 0.002) / 0.018).toFixed(3));
+          }
+          return 1;
+        }
+
+        function applyProgress(progress) {
+          const clamped = Math.max(0, Math.min(1, progress));
+          const viewportWidth =
+            document.documentElement.clientWidth || window.innerWidth || 0;
+          const tipX = clamped * viewportWidth;
+
+          barEl.style.setProperty('--scroll-progress', clamped.toFixed(5));
+          barEl.style.setProperty('--scroll-tip-x', `${tipX.toFixed(2)}px`);
+          barEl.style.setProperty(
+            '--scroll-spark-opacity',
+            String(computeSparkOpacity(clamped))
+          );
+
+          const percent = Math.round(clamped * 100);
+          if (percent !== lastPercent) {
+            lastPercent = percent;
+            barEl.setAttribute('aria-valuenow', String(percent));
+            if (readoutEl) {
+              readoutEl.textContent = `${percent}%`;
+            }
+          }
+        }
+
+        function tick(timestamp) {
+          rafId = 0;
+          const deltaMs = lastTime > 0 ? timestamp - lastTime : 16;
+          lastTime = timestamp;
+
+          if (reducedMotionQuery.matches) {
+            currentProgress = targetProgress;
+            applyProgress(currentProgress);
+            lastTime = 0;
+            return;
+          }
+
+          const dt = Math.max(1, Math.min(deltaMs, 80));
+          const factor = Math.max(0.22, 1 - Math.exp(-18 * (dt / 1000)));
+          currentProgress += (targetProgress - currentProgress) * factor;
+
+          if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+            currentProgress = targetProgress;
+            applyProgress(currentProgress);
+            lastTime = 0;
+            return;
+          }
+
+          applyProgress(currentProgress);
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function scheduleUpdate() {
+          targetProgress = computeTarget();
+          if (reducedMotionQuery.matches) {
+            currentProgress = targetProgress;
+            applyProgress(currentProgress);
+            return;
+          }
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        targetProgress = computeTarget();
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+      })();
+    </script>
+  </body>
+</html>
